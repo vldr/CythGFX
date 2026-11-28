@@ -69,26 +69,26 @@ static int createShader(CyString* vertexSource, CyString* fragmentSource) {
 }
 
 static void setUniformMatrix4(int uniform, CyArray* array) { 
-  if (array->size == 16) 
+  if (array->length == 16) 
     glUniformMatrix4fv(uniform, 1, GL_FALSE, array->data); 
 }
 
 static void updateTextureRegion(int texture, int x, int y, int width, int height, CyArray* array) {
   if (width > 0 && height > 0 && 
       (size_t)width <= SIZE_MAX / 4 / (size_t)height && 
-      (size_t)array->size >= (size_t)width * (size_t)height * 4) {
+      (size_t)array->length >= (size_t)width * (size_t)height * 4) {
     glBindTexture(GL_TEXTURE_2D, texture);
     glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, array->data);
   }
 }
 
 static void setArrayBufferData(int buffer, CyArray* array, int count) {
-  if (count > 0 && count <= array->size)
+  if (count > 0 && count <= array->length)
     glBufferData(GL_ARRAY_BUFFER, count * sizeof(float), array->data, GL_DYNAMIC_DRAW);
 }
 
 static void updateArrayBufferData(int buffer, CyArray* array, int count) {
-  if (count > 0 && count <= array->size)
+  if (count > 0 && count <= array->length)
     glBufferSubData(GL_ARRAY_BUFFER, 0, count * sizeof(float), array->data);
 }
 
@@ -98,7 +98,7 @@ static void setVertexAttributePointer(int attribute, int size, int stride, int o
 }
 
 static int createTexture(CyString* string) {
-  Image image = LoadImageFromMemory(".png", (unsigned char*)string->data, string->size);
+  Image image = LoadImageFromMemory(".png", (unsigned char*)string->data, string->length);
   Texture2D texture = LoadTextureFromImage(image);
 
   UnloadImage(image);
@@ -106,7 +106,7 @@ static int createTexture(CyString* string) {
 }
 
 static int createTextureRegion(CyString* string, int x, int y, int width, int height) {
-  Image image = LoadImageFromMemory(".png", (unsigned char*)string->data, string->size);
+  Image image = LoadImageFromMemory(".png", (unsigned char*)string->data, string->length);
   
   Rectangle cropRect = { x, y, width, height }; 
   ImageCrop(&image, cropRect);
@@ -139,12 +139,12 @@ static float getMouseDeltaY(void) {
 }
 
 static void print(CyString* string) {
-  fwrite(string->data, 1, string->size, stdout);
+  fwrite(string->data, 1, string->length, stdout);
   fflush(stdout);
 }
 
 static void println(CyString* string) {
-  fwrite(string->data, 1, string->size, stdout);
+  fwrite(string->data, 1, string->length, stdout);
   fwrite("\n", 1, 1, stdout);
 }
 
@@ -223,7 +223,7 @@ static void clearImage(Img* image) {
   if (!image)
     return;
 
-  if (image->data->size != image->width * image->height * 3)
+  if (image->data->length != image->width * image->height * 3)
     return;
 
   unsigned char* data = image->data->data;
@@ -238,7 +238,7 @@ static void image(Img* image, int x, int y) {
   if (!image)
     return;
 
-  if (image->data->size != image->width * image->height * 3)
+  if (image->data->length != image->width * image->height * 3)
     return; 
 
   Texture2D texture = {
@@ -269,12 +269,12 @@ static void traceCallback(int logLevel, const char *text, va_list args) {
   va_list args_copy;
   va_copy(args_copy, args);
   
-  int size = vsnprintf(NULL, 0, text, args);
+  int length = vsnprintf(NULL, 0, text, args);
 
-  CyString* message = cyth_alloc(1, sizeof(CyString) + size + 1);
-  message->size = size;
+  CyString* message = cyth_alloc(1, sizeof(CyString) + length + 1);
+  message->length = length;
 
-  vsnprintf(message->data, size + 1, text, args_copy);
+  vsnprintf(message->data, length + 1, text, args_copy);
   va_end(args_copy);
 
   traceFunc(logLevel, message);  
