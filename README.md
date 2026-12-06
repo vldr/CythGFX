@@ -20,6 +20,7 @@ mkdir build
 cd build
 cmake ..
 make
+./cythgfx ../examples/cubic.cy
 ```
 
 ### MacOS
@@ -41,6 +42,7 @@ mkdir build
 cd build
 cmake ..
 make
+./cythgfx ../examples/cubic.cy
 ```
 
 ### Windows
